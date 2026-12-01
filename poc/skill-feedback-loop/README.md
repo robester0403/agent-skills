@@ -116,7 +116,7 @@ The numbers come from a history of 98 fixes that maintainers made by hand across
 | Execution checks: `cli_commands`, `esql_queries` | Backtest on all 98 fixes: 3 of 7 CLI fixes and 1 ES\|QL fix caught. Two of the CLI catches shaped the check. Sealed blind test on the 35 newest fixes: 2 caught. These were the only static catches that held up. | $0, about 25 s for the 98-item backtest |
 | Docs reviewer, must quote the docs word for word (opt-in) | Sealed blind test: 3 of 35 fixes found again (5 of 63 on the tuning set). Its flags on lines nobody had fixed gave 76 claims that are still in v0.8.0. Of those, 17 were confirmed as bugs by running them, 18 more by the docs alone, 30 were false alarms and 11 could not be checked. | $0.38 for the 35-fix test, about $0.01 per file, using Haiku |
 | Telemetry loop (tracer at L1v, adapter, scorer v5, proposer, rerun) | Held out: 15 of 16 historical mistakes that caused a real rejection were detected, through 11 distinct findings. Each finding got a proposal. The error stopped for 10 of 11 findings. The fix matched or was equivalent to the maintainers' fix for 8 of 11 findings (10 of 15 mistakes). 24 runs on the already-fixed skills gave 0 false alarms. | $17.38 for 102 agent runs and 11 proposer runs |
-| Gate: did a run open the changed file | In the golden-task test, no run opened the reference file that held the mistakes (0 of 150 runs). The two arms read the same text, and 2 of 20 tasks still moved by 2 of 3 answers. | $0 |
+| Gate: did a run open the changed file | In the golden-task test, 2 of 150 runs opened the reference file that held the mistakes, both only to search it for one word. The two arms read the same text, and 2 of 20 tasks still moved by 2 of 3 answers. | $0 |
 
 Some notes on these numbers:
 
@@ -134,6 +134,13 @@ Some notes on these numbers:
 | The model's own knowledge, no documents (a control) | 1 of 35, plus 1 noisy | No better than the free checks |
 | `rest_paths` and `json_examples` detectors (API paths and request bodies checked against the OpenAPI specs) | 2 backtest catches, both checked against today's Kibana spec, so they may be hindsight. The unmatched findings that were read looked like false alarms from the wrong spec, such as Cloud API paths checked against the Elasticsearch spec. | No catch that held up |
 | Golden-task suites for quiet mistakes (a known answer, nothing errors) | 0 of 5 mistakes caught in 150 runs. No run opened the file that held them, and the model answered correctly from its own knowledge. | $14.70 for nothing. Only 5 of the 98 fixes could be tested this way on local data |
+
+### Later results (not yet in this folder's code)
+
+- **Agent self-report.** One line in a team `CLAUDE.md` asks the agent to log a skill instruction that turns out wrong. 15 of 15 reports named a real problem, with 0 false reports on fixed skills and no measurable extra cost. It reported 8 of 13 loud past mistakes and 0 of 3 quiet ones. It also found a new problem: Kibana silently drops an ES\|QL mosaic panel that uses `group_breakdown_by`.
+- **Consensus deviation.** This flags skill lines that most agents change in the same way. 15 of 19 flags were real, covering 3 problems, among them the reversed `LOCATE` and a skill script that agents abandon for curl. Its rules were revised on the same runs, so this is not a held-out result.
+- **Reading references and accuracy.** 20 blind tasks on v0.8.0 (ES\|QL and dashboards), 150 runs. Shipped skills scored 97–100% and routed references 95–100%, a difference of −0.8 points (95% interval −7.5 to +5.0). Having the skill at all added +33 points over no skill.
+- **A "read this before X" line** raised opens of a linked reference from 2 of 15 to 15 of 15, at about 40% more cost per run. Splitting the file and adding a routing table kept 8 of 10 opens at about a third less cost. Correctness stayed at the ceiling throughout.
 
 ## What it does not do
 
