@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skill-loop.example/schemas/charter.schema.json",
+  "title": "Charter",
+  "description": "Human-owned per-skill file. Not a log record.",
+  "type": "object",
+  "required": ["skill_name", "purpose", "in_scope", "non_goals", "allowed_commands", "forbidden_patterns", "safety_rules", "editable_paths", "max_diff_lines", "suites"],
+  "additionalProperties": false,
+  "properties": {
+    "skill_name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "purpose": { "type": "string", "minLength": 1 },
+    "in_scope": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "non_goals": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "allowed_commands": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^\\S+( \\S+)*$" } },
+    "forbidden_patterns": { "type": "array", "items": { "type": "string", "minLength": 1, "format": "regex" } },
+    "safety_rules": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "editable_paths": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "max_diff_lines": { "type": "integer", "minimum": 1 },
+    "suites": {
+      "type": "object",
+      "required": ["golden", "out_of_scope", "held_out"],
+      "additionalProperties": false,
+      "properties": {
+        "golden": { "type": "string", "minLength": 1 },
+        "out_of_scope": { "type": "string", "minLength": 1 },
+        "held_out": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

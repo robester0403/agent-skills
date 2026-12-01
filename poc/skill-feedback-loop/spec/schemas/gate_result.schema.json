@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skill-loop.example/schemas/gate_result.schema.json",
+  "title": "GateResult",
+  "type": "object",
+  "required": ["kind", "proposal_id", "gate", "passed", "detail"],
+  "additionalProperties": false,
+  "properties": {
+    "kind": { "const": "gate_result" },
+    "proposal_id": { "type": "string", "minLength": 1 },
+    "gate": { "enum": ["G1", "G2", "G3", "G4", "G5", "G6"] },
+    "passed": { "type": "boolean" },
+    "detail": { "type": "string" }
+  }
+}

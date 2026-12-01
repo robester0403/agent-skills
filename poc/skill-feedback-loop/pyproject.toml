@@ -1,0 +1,16 @@
+[project]
+name = "skill-feedback-loop-poc"
+version = "0.1.0"
+description = "Proof of concept: find agent skill mistakes from usage telemetry and propose fixes for a human to approve"
+requires-python = ">=3.12"
+dependencies = ["jsonschema>=4.21"]
+
+[dependency-groups]
+dev = ["pytest>=8", "hypothesis>=6.100"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "lint/tests"]
+pythonpath = ["."]

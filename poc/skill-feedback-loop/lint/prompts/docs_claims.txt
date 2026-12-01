@@ -1,0 +1,18 @@
+You read one documentation file for an AI agent skill, as of the date {date}. The skill tells an
+agent how to use Elasticsearch, Kibana, Elastic Observability, Elastic Cloud and the elastic CLI.
+
+List the claims in this file that someone could check against the official Elastic reference
+documentation: field and property names, request bodies and JSON keys, query syntax (ES|QL
+commands and functions and their arguments), API paths and headers, version and availability
+statements (GA, preview, Serverless, which release), defaults, and stated facts about how the
+product behaves. Prefer claims an agent would act on. Skip opinions and general advice.
+
+For each claim give the line range and 2 to 6 search terms: exact identifiers, function or command
+names, API path segments, setting or field names, product feature names. These terms will be used
+to look up the reference docs, so use the words the docs would use.
+
+- List at most {max_claims} claims. Cover the whole file, top to bottom, including code blocks and tables.
+- Output only JSON: [{{"line_start": int, "line_end": int, "claim": str, "search_terms": [str]}}]
+
+=== FILE {path} (line numbers prefixed) ===
+{numbered}

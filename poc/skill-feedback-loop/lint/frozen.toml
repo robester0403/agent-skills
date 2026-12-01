@@ -1,0 +1,38 @@
+# The docs reviewer's settings, unchanged from the sealed blind test.
+
+[docs_review]
+# The docs-grounded reviewer (arm docs_review). Docs are each source's last commit on or before the
+# skill file's date. A finding counts only if its quote is a verbatim substring of the docs sent.
+model = "haiku"
+claims_prompt = "prompts/docs_claims.txt"
+review_prompt = "prompts/docs_review.txt"
+skill_max_lines = 500
+max_claims = 40            # claims stage 1 may list per file (DEV run 1 at 20 left half the fix spans with no claim)
+top_k = 2                  # doc chunks retrieved per claim
+min_score = 4.0            # BM25 floor; below it a claim has no docs
+term_weight = 2.0          # query weight of a stage-1 search term token
+line_weight = 1.0          # query weight of an identifier token from the claim's own lines
+chunk_chars = 1500
+docs_char_budget = 80000   # total doc text sent to stage 2 (about 20k tokens)
+max_findings = 8
+spend_cap_usd = 8.0        # the ledger refuses a call once recorded spend reaches this
+
+[docs_review.sources.elasticsearch]
+paths = ["docs/"]
+exts = [".md"]
+
+[docs_review.sources.docs-content]
+paths = ["."]
+exts = [".md"]
+
+[docs_review.sources.kibana]
+paths = ["docs/", "oas_docs/output/kibana.yaml"]
+exts = [".md", ".yaml"]
+
+[docs_review.sources.es-spec]
+paths = ["specification/"]
+exts = [".ts"]
+
+[docs_review.sources.opentelemetry]
+paths = ["docs/"]
+exts = [".md"]

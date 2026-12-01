@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skill-loop.example/schemas/proposal.schema.json",
+  "title": "Proposal",
+  "type": "object",
+  "required": ["kind", "proposal_id", "skill_name", "base_hash", "candidate_hash", "files_changed", "diff", "evidence_episode_ids", "finding"],
+  "additionalProperties": false,
+  "properties": {
+    "kind": { "const": "proposal" },
+    "proposal_id": { "type": "string", "minLength": 1 },
+    "skill_name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "base_hash": { "$ref": "common.schema.json#/$defs/content_hash" },
+    "candidate_hash": { "$ref": "common.schema.json#/$defs/content_hash" },
+    "files_changed": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "diff": { "type": "string", "minLength": 1 },
+    "evidence_episode_ids": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "finding": {
+      "type": "object",
+      "required": ["skill_name", "content_hash", "instruction", "failure_rate", "n_episodes", "episode_ids"],
+      "additionalProperties": false,
+      "properties": {
+        "skill_name": { "type": "string" },
+        "content_hash": { "$ref": "common.schema.json#/$defs/content_hash" },
+        "instruction": { "type": "string", "minLength": 1 },
+        "failure_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "n_episodes": { "type": "integer", "minimum": 1 },
+        "episode_ids": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      }
+    }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skill-loop.example/schemas/episode.schema.json",
+  "title": "Episode",
+  "description": "One use of one skill. tier is a discriminator: tier 0 (anonymous) records are closed to the allowlisted fields, so args, output, session_id and tool_call.command are rejected by shape.",
+  "type": "object",
+  "oneOf": [
+    {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "properties": {
+            "tier": { "const": 0 },
+            "tool_calls": { "items": { "$ref": "#/$defs/tool_call_t0" } }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "required": ["session_id"],
+          "properties": {
+            "tier": { "const": 1 },
+            "session_id": { "type": "string", "minLength": 1 },
+            "args": { "type": "string" },
+            "output": { "type": "string" },
+            "tool_calls": { "items": { "$ref": "#/$defs/tool_call_t1" } }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  ],
+  "$defs": {
+    "base": {
+      "type": "object",
+      "required": ["kind", "episode_id", "skill", "tier", "runtime", "started_at", "ended_at", "end_reason", "status", "tool_calls"],
+      "properties": {
+        "kind": { "const": "episode" },
+        "episode_id": { "type": "string", "minLength": 1 },
+        "skill": { "$ref": "common.schema.json#/$defs/skill_ref" },
+        "tier": { "enum": [0, 1] },
+        "runtime": { "type": "string", "minLength": 1 },
+        "started_at": { "$ref": "common.schema.json#/$defs/timestamp" },
+        "ended_at": { "$ref": "common.schema.json#/$defs/timestamp" },
+        "end_reason": { "enum": ["next_skill", "session_end", "idle"] },
+        "status": { "enum": ["ok", "error", "abandoned"] },
+        "tool_calls": { "type": "array" },
+        "tokens": {
+          "type": "object",
+          "required": ["input_tokens", "output_tokens"],
+          "additionalProperties": false,
+          "properties": {
+            "input_tokens": { "type": "integer", "minimum": 0 },
+            "output_tokens": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "tool_call_t0": {
+      "type": "object",
+      "required": ["seq", "tool", "exit_code", "duration_ms"],
+      "additionalProperties": false,
+      "properties": {
+        "seq": { "type": "integer", "minimum": 0 },
+        "tool": { "type": "string", "minLength": 1 },
+        "exit_code": { "type": "integer" },
+        "error_class": { "type": "string" },
+        "duration_ms": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "tool_call_t1": {
+      "type": "object",
+      "required": ["seq", "tool", "exit_code", "duration_ms"],
+      "additionalProperties": false,
+      "properties": {
+        "seq": { "type": "integer", "minimum": 0 },
+        "tool": { "type": "string", "minLength": 1 },
+        "command": { "type": "string" },
+        "exit_code": { "type": "integer" },
+        "error_class": { "type": "string" },
+        "error_names": {
+          "type": "object",
+          "required": ["programs", "flags"],
+          "additionalProperties": false,
+          "properties": {
+            "programs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "flags": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+          }
+        },
+        "duration_ms": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

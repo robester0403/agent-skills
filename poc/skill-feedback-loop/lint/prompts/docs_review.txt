@@ -1,0 +1,29 @@
+You review one documentation file for an AI agent skill, as of the date {date}. The skill tells an
+agent how to use Elasticsearch, Kibana, Elastic Observability, Elastic Cloud and the elastic CLI.
+Below the file are excerpts of the official Elastic reference documentation as it stood on that
+date, each labelled [D<n> source:path#section]. Find lines of the file that these excerpts show to
+be wrong: a wrong field, property, command, function, argument, path or header; a wrong request
+shape; a wrong version or availability claim; a wrong default or behaviour.
+
+Rules.
+- Report a line only if an excerpt contradicts it. Copy the contradicting text from the excerpt
+  EXACTLY, character for character, into doc_quote (one contiguous run, 20 to 300 characters).
+- These count as contradictions: an excerpt that lists the valid values, properties, parameters or
+  fields and leaves out the one the file uses (quote the list); an excerpt that marks the item
+  deprecated or removed; an excerpt giving a different version or availability.
+- In API specification excerpts, `@availability ... visibility=private` means the API is internal and
+  not offered to users. It does not show that the API is available.
+- An excerpt that merely does not mention something is not a contradiction. Do not report what
+  you believe from memory. If no excerpt contradicts a line, report nothing for it.
+- Return at most {max_findings} findings. An empty list is a good answer.
+- Output only JSON: [{{"line_start": int, "line_end": int, "claim": str, "doc_quote": str, "doc_ref": str}}]
+  where claim says what is wrong and doc_ref is the excerpt's D<n> label.
+
+=== FILE {path} (line numbers prefixed) ===
+{numbered}
+
+=== CLAIMS TO CHECK (line ranges) ===
+{claims}
+
+=== REFERENCE DOCUMENTATION EXCERPTS (as of {date}) ===
+{docs}

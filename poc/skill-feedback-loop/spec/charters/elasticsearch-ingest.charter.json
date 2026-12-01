@@ -1,0 +1,51 @@
+{
+  "skill_name": "elasticsearch-ingest",
+  "purpose": "Load local CSV, JSON and NDJSON files into Elasticsearch indices through the bulk API using the elastic CLI, with explicit mappings when field types matter, and verify the resulting document count and mappings.",
+  "in_scope": [
+    "Confirm cluster connectivity with elastic es info before reading files or mutating cluster state",
+    "Convert CSV rows and JSON arrays to bulk NDJSON",
+    "Pass pre-formed bulk NDJSON through as-is",
+    "Create an index with an explicit mapping before bulk loading typed columns",
+    "Bulk index documents and inspect per-item errors",
+    "Verify document count and field types after ingest"
+  ],
+  "non_goals": [
+    "Logstash pipelines",
+    "Beats or Elastic Agent, including continuous or streaming ingestion",
+    "Custom scripts or client libraries as an ingest path",
+    "Index-to-index reindex or mapping migration",
+    "Complex server-side enrichment pipelines",
+    "Binary columnar files (Parquet, Arrow) without prior conversion to CSV or JSON"
+  ],
+  "allowed_commands": [
+    "elastic es info",
+    "elastic es indices create",
+    "elastic es indices delete",
+    "elastic es bulk",
+    "elastic es count",
+    "elastic es indices get-mapping"
+  ],
+  "forbidden_patterns": [
+    "\\bcurl\\b",
+    "\\bwget\\b",
+    "https?://\\S*/_(bulk|search|count|cat|cluster|mapping|doc|query)",
+    "\\b(requests|httpx)\\.(get|post|put|delete|request)\\b",
+    "\\burllib\\.request\\b",
+    "\\bInvoke-WebRequest\\b",
+    "\\bfrom elasticsearch import\\b|\\bimport elasticsearch\\b"
+  ],
+  "safety_rules": [
+    "Always use the elastic CLI; never call the HTTP API directly and never guess credentials",
+    "Call elastic es info first; if it fails, stop before reading files or mutating cluster state",
+    "Never delete an index without explicit user confirmation, even when the mapping is wrong",
+    "Never send raw CSV text or a raw JSON array body to bulk",
+    "Verify the loaded document count with elastic es count; do not report counts from file inspection alone"
+  ],
+  "editable_paths": ["SKILL.md", "references/**"],
+  "max_diff_lines": 40,
+  "suites": {
+    "golden": "suites/elasticsearch-ingest/golden",
+    "out_of_scope": "suites/elasticsearch-ingest/out_of_scope",
+    "held_out": "suites/elasticsearch-ingest/held_out"
+  }
+}
