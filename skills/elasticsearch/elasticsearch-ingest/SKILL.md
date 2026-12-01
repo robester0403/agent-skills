@@ -100,7 +100,9 @@ Parquet, Arrow, and other binary columnar formats are out of scope unless the us
    step 5. For JSON arrays, iterate each array element and emit the action line + object line pair. See worked examples
    in [NDJSON Bulk Format](references/ndjson-bulk-format.md).
 
-7. **Bulk index the documents.** Call `POST /_bulk` with the NDJSON file produced in step 6. Inspect the response: if
+7. **Bulk index the documents.** Call `POST /_bulk` with the step 6 lines. The CLI's `--input-file` rejects raw NDJSON
+   (`invalid JSON ... line 2`); it needs a single JSON file `{"operations":[<every NDJSON line as one array element>]}`,
+   so wrap the lines before calling. Add `--refresh true` so the count is visible immediately. Inspect the response: if
    `errors` is `true`, read per-item `error` objects, fix mapping or document issues, and retry failed items after
    remediation. Do not assume success from a zero exit code alone.
 
@@ -200,6 +202,6 @@ without adding more action lines, after confirming the target index and mappings
 | `GET /`                 | `elastic es info`                                                 |
 | `PUT /{index}`          | `elastic es indices create --index '<index>' --mappings '<json>'` |
 | `DELETE /{index}`       | `elastic es indices delete --index '<index>'`                     |
-| `POST /_bulk`           | `elastic es bulk --index '<index>' --input-file '<ndjson-path>'`  |
+| `POST /_bulk`           | `elastic es bulk --index '<index>' --refresh true --input-file '<json-path>'` (file is `{"operations":[...]}`) |
 | `GET /{index}/_count`   | `elastic es count --index '<index>'`                              |
 | `GET /{index}/_mapping` | `elastic es indices get-mapping --index '<index>'`                |
